@@ -1,6 +1,6 @@
 # Soundforge
 
-Soundforge is a Next.js music-discovery app for independent artists and listeners. Browse and search tracks, stream with a shared player, upload original MP3s, save favorites, and organize playlists. Supabase provides authentication, database access, and audio storage.
+Soundforge is a Next.js music-discovery app for independent artists and listeners. Browse and search tracks, stream with a shared player, generate original instrumentals from a prompt at `/generate`, upload original MP3s, save favorites, and organize playlists. Supabase provides authentication, database access, and audio storage.
 
 ## Run locally
 
@@ -13,6 +13,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser. To check a 
 ## Pages
 
 - `/` and `/explore` — public catalog, search, genre filters, likes, and playback.
+- `/generate` — generate an original instrumental (prompt, genre, mood, tempo), download the WAV, or publish it to the catalog.
 - `/create` — authenticated MP3 publishing form for artists.
 - `/library` — liked tracks and personal playlists.
 - `/profile` — artist profile editor backed by Supabase.

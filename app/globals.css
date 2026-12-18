@@ -5003,3 +5003,39 @@ a {
     letter-spacing: -1.8px;
   }
 }
+
+/* Generate studio — dark immersive, artwork-glow pattern adapted from Dribbble music UI */
+.generate-page .music-page-heading h1 span { color: var(--accent); }
+.generate-card {
+  margin-top: 2rem; padding: clamp(1.25rem, 4vw, 2.5rem);
+  border: 1px solid var(--glass-line); border-radius: 28px;
+  background:
+    radial-gradient(ellipse at 15% 0%, rgb(193 240 120 / 22%), transparent 55%),
+    radial-gradient(ellipse at 90% 100%, rgb(215 163 117 / 20%), transparent 55%),
+    var(--glass-fill);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 30px 80px rgb(0 0 0 / 45%);
+}
+.generate-field { display: grid; gap: .5rem; font-size: .85rem; letter-spacing: .04em; color: var(--muted); }
+.generate-field textarea, .generate-field select, .generate-field input[type="text"], .generate-field input:not([type="range"]) {
+  width: 100%; padding: .9rem 1rem; border-radius: 16px; border: 1px solid var(--line);
+  background: rgb(0 0 0 / 35%); color: var(--foreground); font: inherit; font-size: 1rem;
+}
+.generate-ideas { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+.generate-ideas button {
+  padding: .45rem .85rem; border-radius: 999px; border: 1px solid var(--line);
+  background: transparent; color: var(--muted); cursor: pointer; font-size: .82rem;
+}
+.generate-ideas button:hover { color: var(--foreground); border-color: var(--accent); }
+.generate-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin: 1rem 0; }
+.generate-button { margin-top: .5rem; font-size: 1.05rem; padding: 1rem 2rem; }
+.generate-result { margin-top: 2rem; display: grid; gap: 1rem; }
+.generate-wave { display: flex; align-items: center; gap: 3px; height: 72px; }
+.generate-wave span { flex: 1; border-radius: 99px; background: linear-gradient(180deg, var(--accent), var(--stage-warm)); opacity: .85; }
+.generate-result audio { width: 100%; }
+.generate-actions { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+.generate-download { color: var(--accent); text-decoration: none; font-weight: 600; }
+.generate-steps { margin-top: 2.5rem; }
+.catalog-track { transition: transform .18s ease, border-color .18s ease; }
+.catalog-track:hover { transform: translateY(-2px); border-color: var(--accent); }
+@media (max-width: 640px) { .generate-button { width: 100%; text-align: center; } }

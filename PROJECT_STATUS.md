@@ -1,6 +1,6 @@
 # Soundforge — Project status
 
-**Status:** Repositioned as an independent music discovery and sharing app. AI music generation has been removed from the active product flow. The catalog depends on the new Supabase migration being applied.
+**Status:** Repositioned as an independent music discovery and sharing app. AI-style music generation is back at `/generate` as an in-browser generative engine (prompt-seeded chords, bass, drums, melody rendered to WAV); a hosted AI model can replace it later. The catalog depends on the new Supabase migration being applied.
 
 ## Current experience
 

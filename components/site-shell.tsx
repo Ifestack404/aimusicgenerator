@@ -7,6 +7,7 @@ import { getSupabaseClient } from "../lib/supabase/client";
 import { MusicExperience } from "./music-platform";
 
 const navigation = [
+  { href: "/generate", label: "Generate" },
   { href: "/create", label: "Upload music" },
   { href: "/library", label: "Library" },
   { href: "/explore", label: "Explore" },
@@ -179,6 +180,7 @@ function Footer() {
         </div>
         <nav className="footer-column" aria-label="Listen">
           <h2>LISTEN</h2>
+          <Link href="/generate">Generate music</Link>
           <Link href="/explore">Explore music</Link>
           <Link href="/library">Your library</Link>
         </nav>

@@ -16,6 +16,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { genres } from "../lib/music-options";
 import { getSupabaseClient, isSupabaseConfigured } from "../lib/supabase/client";
+import { loadLocalTracks } from "../lib/generate";
 
 type MusicTrack = {
   id: string;
@@ -72,6 +73,11 @@ const DEMO_TRACKS: MusicTrack[] = [
   audio_url: `https://www.soundhelix.com/examples/mp3/SoundHelix-Song-${n}.mp3`,
 }));
 
+function withLocalTracks(tracks: MusicTrack[]): MusicTrack[] {
+  if (typeof window === "undefined") return tracks;
+  const local = loadLocalTracks().map((t) => ({ ...t, user_id: "local", audio_path: "" }));
+  return [...local, ...tracks];
+}
 function isMissingCatalog(error: { code?: string; message?: string }) {
   return error.code === "42P01" || error.code === "PGRST205" || error.message?.includes("Could not find the table");
 }
@@ -303,7 +309,7 @@ export function MusicCatalog({ welcome = false }: { welcome?: boolean }) {
 
   const loadCatalog = useCallback(async () => {
     if (!isSupabaseConfigured()) {
-      setTracks(DEMO_TRACKS);
+      setTracks(withLocalTracks(DEMO_TRACKS));
       setNotice("Showing demo tracks — connect Supabase and publish a track to go live.");
       return;
     }
@@ -320,9 +326,9 @@ export function MusicCatalog({ welcome = false }: { welcome?: boolean }) {
     }
     const realTracks = (data ?? []).map((track) => mapTrack(track as Omit<MusicTrack, "audio_url">));
     if (realTracks.length) {
-      setTracks(realTracks);
+      setTracks(withLocalTracks(realTracks));
     } else {
-      setTracks(DEMO_TRACKS);
+      setTracks(withLocalTracks(DEMO_TRACKS));
       setNotice("Showing demo tracks until the first artist publishes.");
     }
 
@@ -350,7 +356,7 @@ export function MusicCatalog({ welcome = false }: { welcome?: boolean }) {
     void loadCatalog().catch((cause: unknown) => {
       console.error("Unable to load the public music catalog.", cause);
       if (active) {
-        setTracks(DEMO_TRACKS);
+        setTracks(withLocalTracks(DEMO_TRACKS));
         setNotice("Showing demo tracks — the live catalog could not be reached.");
       }
     }).finally(() => {
