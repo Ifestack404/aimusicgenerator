@@ -15,7 +15,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { genres } from "../lib/music-options";
-import { getSupabaseClient } from "../lib/supabase/client";
+import { getSupabaseClient, isSupabaseConfigured } from "../lib/supabase/client";
 
 type MusicTrack = {
   id: string;
@@ -46,6 +46,31 @@ const CATALOG_MIGRATION =
   "Run supabase/migrations/20261116000000_music_catalog.sql in the Supabase SQL Editor, then reload this page.";
 const TRACK_COLUMNS =
   "id, user_id, title, artist_name, genre, description, audio_path, duration_seconds, created_at";
+
+
+// Demo tracks shown until real artists publish, so the catalog is never empty.
+// Audio: SoundHelix sample MP3s (free demo files), clearly labelled as demo.
+const DEMO_TRACKS: MusicTrack[] = [
+  ["Midnight in Lagos", "Demo Artist", "Afrobeats", 1, 372],
+  ["Golden Hour Drive", "Demo Artist", "Pop", 2, 425],
+  ["Velvet Static", "Demo Artist", "R&B", 3, 344],
+  ["Concrete Poetry", "Demo Artist", "Hip-hop", 4, 303],
+  ["Sunday Light", "Demo Artist", "Gospel", 5, 387],
+  ["Neon Skyline", "Demo Artist", "EDM", 6, 360],
+  ["Rainy Window", "Demo Artist", "Lo-fi", 7, 318],
+  ["Final Scene", "Demo Artist", "Cinematic", 8, 402],
+].map(([title, artist, genre, n, duration]) => ({
+  id: `demo-${n}`,
+  user_id: "demo",
+  title: title as string,
+  artist_name: artist as string,
+  genre: genre as string,
+  description: "Demo track — publish your own MP3 to replace this in the catalog.",
+  audio_path: "",
+  duration_seconds: duration as number,
+  created_at: "2026-12-18T00:00:00Z",
+  audio_url: `https://www.soundhelix.com/examples/mp3/SoundHelix-Song-${n}.mp3`,
+}));
 
 function isMissingCatalog(error: { code?: string; message?: string }) {
   return error.code === "42P01" || error.code === "PGRST205" || error.message?.includes("Could not find the table");
@@ -277,6 +302,11 @@ export function MusicCatalog({ welcome = false }: { welcome?: boolean }) {
   const [notice, setNotice] = useState("");
 
   const loadCatalog = useCallback(async () => {
+    if (!isSupabaseConfigured()) {
+      setTracks(DEMO_TRACKS);
+      setNotice("Showing demo tracks — connect Supabase and publish a track to go live.");
+      return;
+    }
     const supabase = getSupabaseClient();
     const { data, error: trackError } = await supabase
       .from("music_tracks")
@@ -288,7 +318,13 @@ export function MusicCatalog({ welcome = false }: { welcome?: boolean }) {
       if (isMissingCatalog(trackError)) throw new Error(CATALOG_MIGRATION);
       throw trackError;
     }
-    setTracks((data ?? []).map((track) => mapTrack(track as Omit<MusicTrack, "audio_url">)));
+    const realTracks = (data ?? []).map((track) => mapTrack(track as Omit<MusicTrack, "audio_url">));
+    if (realTracks.length) {
+      setTracks(realTracks);
+    } else {
+      setTracks(DEMO_TRACKS);
+      setNotice("Showing demo tracks until the first artist publishes.");
+    }
 
     const { data: userData, error: userError } = await supabase.auth.getUser();
     if (userError && userError.name !== "AuthSessionMissingError") throw userError;
@@ -313,7 +349,10 @@ export function MusicCatalog({ welcome = false }: { welcome?: boolean }) {
     let active = true;
     void loadCatalog().catch((cause: unknown) => {
       console.error("Unable to load the public music catalog.", cause);
-      if (active) setError(cause instanceof Error ? cause.message : "Could not load music right now.");
+      if (active) {
+        setTracks(DEMO_TRACKS);
+        setNotice("Showing demo tracks — the live catalog could not be reached.");
+      }
     }).finally(() => {
       if (active) setLoading(false);
     });
@@ -327,6 +366,10 @@ export function MusicCatalog({ welcome = false }: { welcome?: boolean }) {
   });
 
   async function toggleLike(track: MusicTrack) {
+    if (track.id.startsWith("demo-")) {
+      setNotice("Demo tracks can't be saved — sign in and publish or like a real track.");
+      return;
+    }
     if (!userId) {
       setNotice("Sign in to save tracks to your library.");
       return;
